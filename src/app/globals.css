@@ -97,3 +97,43 @@ progress { width: 220px; max-width: 100%; }
 .tool-body p:last-child { margin-bottom: 0; }
 .paid { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #ffc83d; color: #1a1a1a; font-size: 0.75rem; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .tool { transition: none; } .tool:hover { transform: none; } }
+
+/* Sample slider: centre-mode carousel, same motion as dzine.ai */
+.slider { position: relative; margin-top: 16px; container-type: inline-size; }
+.slider-viewport {
+  --w: min(62cqw, 896px);
+  --gap: clamp(24px, calc(var(--w) * 0.0892857), 80px);
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+}
+.slider-track {
+  display: flex; align-items: center; gap: var(--gap); width: max-content; touch-action: pan-y;
+  /* centre slide --pos in the viewport; --drag is set from JS while swiping */
+  transform: translateX(calc(50cqw - (var(--pos) + 0.5) * var(--w) - var(--pos) * var(--gap) + var(--drag, 0px)));
+  transition: transform 0.45s ease;
+}
+.slider .slide {
+  position: relative; flex: 0 0 var(--w); width: var(--w); height: auto; aspect-ratio: 910 / 516; overflow: hidden;
+  padding: 0; border: 0; border-radius: 12px; background: #0c0c0c; color: var(--fg); font: inherit; font-weight: 500;
+  cursor: pointer; transform: scale(0.9); transform-origin: center center; transition: transform 0.45s ease;
+}
+.slider .slide:hover:not(:disabled) { filter: none; }
+.slider .slide.active { cursor: grab; transform: scale(1); z-index: 2; }
+.slider .slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.slide-copy {
+  position: absolute; inset: auto 0 0 0; display: flex; align-items: flex-end; justify-content: space-between;
+  padding: clamp(14px, 2.4cqw, 28px); background: linear-gradient(to top, #000000a6, transparent);
+  opacity: 0; transition: opacity 0.45s ease; pointer-events: none;
+}
+.slide.active .slide-copy { opacity: 1; }
+.slide-tag, .slide-count { padding: 5px 12px; border-radius: 999px; background: #000000b3; font-size: 0.8rem; }
+.slide-tag { color: var(--fg); font-weight: 600; }
+.slide-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.slider-viewport.is-dragging .slider-track,
+.slider-viewport.is-dragging .slide { transition-duration: 0s; }
+.slider-viewport.is-dragging .slide.active { cursor: grabbing; }
+.slider-viewport.is-normalizing .slider-track,
+.slider-viewport.is-normalizing .slide { transition: none !important; }
+.slider-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 42px; height: 42px; padding: 0; border-radius: 50%; background: #000000b3; color: var(--fg); font-size: 1.6rem; line-height: 1; }
+.slider-btn.left { left: 12px; }
+.slider-btn.right { right: 12px; }
+@media (prefers-reduced-motion: reduce) { .slider-track, .slider .slide, .slide-copy { transition: none; } }

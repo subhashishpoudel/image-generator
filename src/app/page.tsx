@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Billboard from "@/components/Billboard";
+import Marquee from "@/components/Marquee";
+import SampleSlider from "@/components/SampleSlider";
 
 const SHAPES = ["Square (1:1)", "Portrait (9:16)", "Landscape (16:9)"];
 
@@ -16,15 +19,18 @@ export default function Home() {
         Creator Tools
       </header>
 
-      <section className="hero">
-        <h1>Image Generation</h1>
-        <p className="muted">Describe the picture you want to make.</p>
-      </section>
+      <Billboard />
+
+      <Marquee />
+
+      <div id="samples">
+        <SampleSlider />
+      </div>
 
       <div className="panel">
         <label>
           Your description ({prompt.length} / 1000)
-          <textarea rows={4} maxLength={1000} value={prompt} onChange={(e) => setPrompt(e.target.value)}
+          <textarea id="prompt" rows={4} maxLength={1000} value={prompt} onChange={(e) => setPrompt(e.target.value)}
             placeholder="A quiet mountain village at sunrise, soft light, painted style" />
         </label>
         <div className="grid spaced">

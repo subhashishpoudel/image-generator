@@ -1,0 +1,73 @@
+/* Netflix-style billboard */
+.billboard {
+  position: relative; isolation: isolate; overflow: hidden; margin-top: 24px;
+  aspect-ratio: 21 / 9; min-height: 360px; border: 1px solid var(--border); border-radius: 24px; background: #000;
+  container-type: inline-size;
+}
+
+/* Crossfade layers */
+.bb-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; }
+.bb-slide.active { opacity: 1; z-index: 1; }
+.bb-slide img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); }
+/* Slow zoom (Ken Burns). It ends at 1.1, the same as the resting size, so there is no jump when it fades out. */
+.bb-slide.active img { animation: bb-zoom calc(var(--bb-ms) + 900ms) ease-out forwards; }
+@keyframes bb-zoom { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+.bb-shade {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(90deg, #050506f2 0%, #050506a6 32%, transparent 68%),
+    linear-gradient(0deg, #050506 0%, transparent 38%),
+    linear-gradient(180deg, #05050699 0%, transparent 22%);
+}
+
+.bb-eyebrow {
+  position: absolute; z-index: 3; top: clamp(16px, 3cqw, 32px); left: clamp(20px, 5cqw, 56px); margin: 0;
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent);
+}
+
+/* Text: restarts its entrance on every slide because the element is re-keyed in React */
+.bb-content {
+  position: absolute; z-index: 3; left: clamp(20px, 5cqw, 56px); bottom: clamp(44px, 9cqw, 84px);
+  width: min(560px, calc(100% - 40px));
+  animation: bb-rise 0.8s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes bb-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.bb-tag {
+  display: inline-block; padding: 4px 12px; border-radius: 999px; background: #000000b3;
+  border: 1px solid #ffffff2e; font-size: 0.78rem; font-weight: 600;
+}
+.bb-content h2 { margin: 12px 0 8px; font-size: clamp(1.5rem, 4.6cqw, 2.9rem); line-height: 1.08; letter-spacing: -0.02em; }
+.bb-content p { margin: 0; max-width: 46ch; color: #e4e4e7; font-size: clamp(0.9rem, 1.7cqw, 1.1rem); text-shadow: 0 1px 8px #000; }
+.bb-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+.billboard .bb-btn { padding: 10px 22px; border-radius: 8px; font-size: 1rem; font-weight: 700; }
+.billboard .bb-primary { background: #fff; color: #000; }
+.billboard .bb-ghost { background: #6d6d6eb3; color: #fff; }
+.billboard .bb-ghost:hover:not(:disabled) { filter: none; background: #6d6d6e8c; }
+
+/* Progress bars + pause */
+.bb-controls { position: absolute; z-index: 4; right: clamp(16px, 3cqw, 32px); bottom: clamp(16px, 3cqw, 28px); display: flex; align-items: center; gap: 12px; }
+.bb-bars { display: flex; gap: 8px; }
+.billboard .bb-bar { position: relative; width: clamp(28px, 6cqw, 56px); height: 14px; padding: 0; border-radius: 0; background: none; }
+.billboard .bb-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; background: #ffffff55; }
+.bb-fill { position: absolute; left: 0; top: 5px; height: 4px; width: 0; border-radius: 2px; background: #fff; }
+.bb-bar.active .bb-fill { animation: bb-fill var(--bb-ms) linear forwards; }
+@keyframes bb-fill { from { width: 0; } to { width: 100%; } }
+.billboard .bb-pause { width: 34px; height: 34px; padding: 0; border-radius: 50%; background: #000000b3; border: 1px solid #ffffff59; color: #fff; font-size: 0.7rem; }
+
+/* Hover, focus or the pause button freezes the bar, the zoom and the timer together */
+.billboard.is-paused .bb-fill,
+.billboard.is-paused .bb-slide.active img { animation-play-state: paused; }
+
+@media (max-width: 700px) {
+  .billboard { aspect-ratio: auto; min-height: 460px; }
+  .bb-shade { background: linear-gradient(0deg, #050506 0%, #050506cc 45%, transparent 85%), linear-gradient(180deg, #05050699 0%, transparent 22%); }
+}
+
+/* Reduced motion: no autoplay, no zoom, no fades. The dots still work. */
+@media (prefers-reduced-motion: reduce) {
+  .bb-slide { transition: none; }
+  .bb-slide.active img, .bb-content { animation: none; }
+  .bb-bar.active .bb-fill { animation: none; width: 100%; }
+}
